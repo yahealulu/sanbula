@@ -1,16 +1,13 @@
 import { useState } from "react";
+import { useOrderStore } from '@/app/store/orderStore';
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Minus } from "lucide-react";
-import { Pastry } from "@/pages/Index";
+import { PASTRIES } from '@/features/pastries/data/pastries';
 
-interface PastryMenuProps {
-  pastries: Pastry[];
-  onAddOrder: (pastryName: string, price: number, quantity: number) => void;
-}
-
-const PastryMenu = ({ pastries, onAddOrder }: PastryMenuProps) => {
+const PastryMenu = () => {
+  const addOrder = useOrderStore((state) => state.addOrder);
   const [quantities, setQuantities] = useState<{ [key: string]: number }>({});
 
   const handleQuantityChange = (pastryName: string, value: number) => {
@@ -24,7 +21,7 @@ const PastryMenu = ({ pastries, onAddOrder }: PastryMenuProps) => {
 
   const handleAddOrder = (pastryName: string, price: number) => {
     const quantity = getQuantity(pastryName);
-    onAddOrder(pastryName, price, quantity);
+    addOrder(pastryName, price, quantity);
     setQuantities({
       ...quantities,
       [pastryName]: 1,
@@ -35,7 +32,7 @@ const PastryMenu = ({ pastries, onAddOrder }: PastryMenuProps) => {
     <div className="animate-fade-in">
       <h2 className="mb-4 text-2xl font-bold">القائمة</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {pastries.map((pastry, index) => (
+        {PASTRIES.map((pastry, index) => (
           <Card
             key={pastry.name}
             className="p-4 hover:shadow-lg transition-all duration-300 border-2 hover:border-primary animate-slide-up"

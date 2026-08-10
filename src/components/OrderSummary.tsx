@@ -1,23 +1,21 @@
+import { useOrderStore, selectCalculatePersonTotal } from '@/app/store/orderStore';
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
-import { PersonOrders } from "@/pages/Index";
 
-interface OrderSummaryProps {
-  orders: PersonOrders;
-  persons: string[];
-  onRemoveOrder: (person: string, pastryName: string) => void;
-  onAddOrder: (person: string, pastryName: string) => void;
-  calculatePersonTotal: (person: string) => number;
-}
+const OrderSummary = () => {
+  const orders = useOrderStore((state) => state.orders);
+  const persons = useOrderStore((state) => state.persons);
+  const addOneToOrder = useOrderStore((state) => state.addOneToOrder);
+  const removeOrder = useOrderStore((state) => state.removeOrder);
 
-const OrderSummary = ({
-  orders,
-  persons,
-  onRemoveOrder,
-  onAddOrder,
-  calculatePersonTotal,
-}: OrderSummaryProps) => {
+  const calculatePersonTotal = (person: string) => {
+    const state = useOrderStore.getState();
+    return selectCalculatePersonTotal(state, person);
+  };
+
+  const hasOrders = Object.keys(orders).some(person => orders[person]?.length > 0);
+
   return (
     <div className="space-y-4 animate-fade-in">
       <h2 className="text-2xl font-bold flex items-center gap-2">
@@ -63,7 +61,7 @@ const OrderSummary = ({
                       <Button
                         variant="outline"
                         size="icon"
-                        onClick={() => onRemoveOrder(person, order.pastry)}
+                        onClick={() => removeOrder(person, order.pastry)}
                         className="h-9 w-9"
                       >
                         <Minus className="h-4 w-4" />
@@ -71,7 +69,7 @@ const OrderSummary = ({
                       <Button
                         variant="outline"
                         size="icon"
-                        onClick={() => onAddOrder(person, order.pastry)}
+                        onClick={() => addOneToOrder(person, order.pastry)}
                         className="h-9 w-9"
                       >
                         <Plus className="h-4 w-4" />
@@ -85,7 +83,7 @@ const OrderSummary = ({
         );
       })}
 
-      {Object.keys(orders).length === 0 && (
+      {!hasOrders && (
         <Card className="p-12 text-center animate-fade-in">
           <p className="text-muted-foreground text-lg">لا توجد طلبات بعد</p>
         </Card>
