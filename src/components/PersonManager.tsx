@@ -1,30 +1,18 @@
-import { useState } from "react";
+import { usePersonManager } from '@/features/persons/hooks/usePersonManager';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Plus, User } from "lucide-react";
 
-interface PersonManagerProps {
-  persons: string[];
-  selectedPerson: string;
-  onSelectPerson: (person: string) => void;
-  onAddPerson: (name: string) => void;
-}
-
-const PersonManager = ({
-  persons,
-  selectedPerson,
-  onSelectPerson,
-  onAddPerson,
-}: PersonManagerProps) => {
-  const [newPersonName, setNewPersonName] = useState("");
-
-  const handleAddPerson = () => {
-    if (newPersonName.trim()) {
-      onAddPerson(newPersonName);
-      setNewPersonName("");
-    }
-  };
+const PersonManager = () => {
+  const {
+    persons,
+    selectedPerson,
+    newPersonName,
+    setNewPersonName,
+    handleAddPerson,
+    setSelectedPerson,
+  } = usePersonManager();
 
   return (
     <Card className="p-6 animate-fade-in">
@@ -51,7 +39,7 @@ const PersonManager = ({
           <Button
             key={person}
             variant={selectedPerson === person ? "default" : "outline"}
-            onClick={() => onSelectPerson(person)}
+            onClick={() => setSelectedPerson(person)}
             className="justify-start animate-scale-in transition-all hover:scale-105"
             style={{ animationDelay: `${index * 0.05}s` }}
           >

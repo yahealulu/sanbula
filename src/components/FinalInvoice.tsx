@@ -1,59 +1,31 @@
+import { useOrderStore, selectCalculatePersonTotal, selectCalculateGrandTotal, selectHasOrders } from '@/app/store/orderStore';
+import { downloadInvoice, generateWhatsAppMessage } from '@/features/invoices/services/invoiceService';
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Send, Receipt, Download } from "lucide-react";
-import { PersonOrders } from "@/pages/Index";
 
-interface FinalInvoiceProps {
-  orders: PersonOrders;
-  calculatePersonTotal: (person: string) => number;
-  calculateGrandTotal: () => number;
-  onSendWhatsApp: () => void;
-}
+const FinalInvoice = () => {
+  const orders = useOrderStore((state) => state.orders);
+  const hasOrders = useOrderStore(selectHasOrders);
 
-const FinalInvoice = ({
-  orders,
-  calculatePersonTotal,
-  calculateGrandTotal,
-  onSendWhatsApp,
-}: FinalInvoiceProps) => {
-  const hasOrders = Object.keys(orders).some(
-    (person) => orders[person]?.length > 0
-  );
+  const calculatePersonTotal = (person: string) => {
+    const state = useOrderStore.getState();
+    return selectCalculatePersonTotal(state, person);
+  };
 
-  const downloadInvoice = () => {
-    let invoiceText = "🌾 فاتورة سنبلة - معجنات طازجة\n";
-    invoiceText += "=".repeat(40) + "\n\n";
+  const calculateGrandTotal = () => {
+    const state = useOrderStore.getState();
+    return selectCalculateGrandTotal(state);
+  };
 
-    Object.keys(orders).forEach((person) => {
-      const personOrders = orders[person];
-      if (personOrders && personOrders.length > 0) {
-        invoiceText += `👤 ${person}\n`;
-        invoiceText += "-".repeat(40) + "\n";
-        personOrders.forEach((order) => {
-          invoiceText += `  ${order.pastry} × ${order.quantity}\n`;
-          invoiceText += `  ${order.price.toLocaleString()} × ${order.quantity} = ${(
-            order.price * order.quantity
-          ).toLocaleString()} ل.س\n\n`;
-        });
-        invoiceText += `  المجموع: ${calculatePersonTotal(person).toLocaleString()} ل.س\n`;
-        invoiceText += "=".repeat(40) + "\n\n";
-      }
-    });
+  const handleSendWhatsApp = () => {
+    const message = generateWhatsAppMessage(orders, calculatePersonTotal, calculateGrandTotal);
+    const whatsappUrl = `https://wa.me/963938230778?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, "_blank");
+  };
 
-    invoiceText += `💰 المجموع الكلي: ${calculateGrandTotal().toLocaleString()} ل.س\n`;
-    invoiceText += "=".repeat(40) + "\n";
-    invoiceText += `التاريخ: ${new Date().toLocaleDateString("ar-SY")}\n`;
-    invoiceText += `الوقت: ${new Date().toLocaleTimeString("ar-SY")}\n`;
-
-    const blob = new Blob([invoiceText], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `فاتورة-سنبلة-${new Date().toISOString().split("T")[0]}.txt`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+  const handleDownloadInvoice = () => {
+    downloadInvoice(orders, calculatePersonTotal, calculateGrandTotal);
   };
 
   return (
@@ -122,7 +94,7 @@ const FinalInvoice = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <Button
-                onClick={downloadInvoice}
+                onClick={handleDownloadInvoice}
                 variant="outline"
                 className="h-14 text-lg"
                 size="lg"
@@ -131,7 +103,7 @@ const FinalInvoice = ({
                 تحميل الفاتورة
               </Button>
               <Button
-                onClick={onSendWhatsApp}
+                onClick={handleSendWhatsApp}
                 className="h-14 text-lg"
                 size="lg"
               >
